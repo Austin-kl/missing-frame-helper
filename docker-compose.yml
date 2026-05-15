@@ -1,0 +1,12 @@
+services:
+  mf_bot:
+    build: .
+    container_name: mf_project_bot_v5
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./generated:/app/generated
+      - ./templates:/app/templates
+      - ./data:/app/data
+    restart: unless-stopped

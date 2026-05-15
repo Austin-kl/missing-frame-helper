@@ -1,0 +1,101 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
+html{background:#111;color-scheme:dark}:root{--bg:#111;--card:#1b1b1b;--border:#333;--text:#f5f5f5;--muted:#aaa;--red:#e53935;--red2:#ff5b5b}*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:18px;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}h1,h2{margin:0 0 10px;color:var(--text)}button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:13px 16px;font-weight:700;font-size:15px;cursor:pointer}.cancel{margin-top:8px;background:#7a1f1f;padding:10px 12px;font-size:14px}.muted{color:var(--muted)}.error{color:#ff8a8a;font-weight:bold}.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.meeting{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--red);border-radius:14px;margin:10px 0;overflow:hidden}.meeting summary{cursor:pointer;list-style:none;padding:14px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}.meeting summary::-webkit-details-marker{display:none}.summary-main{font-weight:800}.summary-time{color:var(--red2);font-weight:700;text-align:right}.body{padding:0 16px 16px;color:#ddd;border-top:1px solid #2a2a2a}.body p{margin:10px 0}.badge{display:inline-block;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:999px;padding:3px 9px;color:#eee;font-size:13px}.cancel{margin-top:8px;background:#7a1f1f;color:#fff;border:0;border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px;cursor:pointer}.loading{opacity:.55;pointer-events:none}@supports(padding:max(0px)){body{padding-top:calc(18px + env(safe-area-inset-top));padding-right:calc(18px + env(safe-area-inset-right));padding-bottom:calc(18px + env(safe-area-inset-bottom));padding-left:calc(18px + env(safe-area-inset-left))}}input,select,textarea{font-size:16px!important}
+/* iOS Telegram WebView form controls fix v8.3 */
+select,input,textarea,button{font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+select{display:block!important;width:100%!important;min-height:48px!important;background-color:#222!important;color:#fff!important;border:1px solid #555!important;border-radius:10px!important;padding:12px!important;font-size:16px!important;line-height:1.35!important;color-scheme:dark!important;opacity:1!important;visibility:visible!important}
+select option,select optgroup{background:#1b1b1b!important;color:#fff!important;font-size:16px!important}
+input[type="checkbox"]{display:inline-block!important;width:22px!important;min-width:22px!important;height:22px!important;min-height:22px!important;margin:0 8px 0 0!important;padding:0!important;flex:0 0 22px!important;vertical-align:middle!important;opacity:1!important;visibility:visible!important;accent-color:var(--red,#e53935)!important}
+input[type="datetime-local"],input[type="date"],input[type="time"]{min-height:48px!important;color:#fff!important;color-scheme:dark!important;background:#222!important;opacity:1!important;visibility:visible!important}
+.userrow,.check,label{cursor:pointer}
+@supports (-webkit-touch-callout: none){
+ body{min-height:100dvh}
+ select{display:block!important;-webkit-appearance:menulist!important;appearance:auto!important;background-image:none!important;background:#222!important;color:#fff!important;text-indent:0!important}
+ input[type="checkbox"]{-webkit-appearance:checkbox!important;appearance:checkbox!important;background:initial!important;border:initial!important;border-radius:initial!important;box-shadow:none!important}
+ input[type="checkbox"]:checked::after{content:none!important}
+ input[type="datetime-local"],input[type="date"],input[type="time"]{-webkit-appearance:auto!important;appearance:auto!important}
+ select:focus,input:focus,textarea:focus{outline:2px solid rgba(229,57,53,.45);outline-offset:2px}
+}
+
+</style></head><body>
+<div class="top"><div><h2>Собрания / созвоны</h2><div id="info" class="muted">Загрузка...</div></div><button onclick="openCreate()">Назначить</button></div><div id="list"></div>
+<script>
+function safeFetch(input, init){
+  init = init || {};
+  var clean = {};
+  for (var k in init) {
+    if (Object.prototype.hasOwnProperty.call(init, k) && k !== 'cache' && k !== 'signal') clean[k] = init[k];
+  }
+  var method = String(clean.method || 'GET').toUpperCase();
+  var url = String(input || '');
+  if (!url) url = '/';
+  if (url.indexOf('http://') !== 0 && url.indexOf('https://') !== 0 && url.charAt(0) !== '/') url = '/' + url;
+  if ((method === 'GET' || method === 'HEAD') && url.indexOf('_ts=') === -1) {
+    url += (url.indexOf('?') === -1 ? '?' : '&') + '_ts=' + Date.now();
+  }
+  function xhrFetch(){
+    return new Promise(function(resolve, reject){
+      try{
+        var xhr = new XMLHttpRequest();
+        xhr.open(method, url, true);
+        var headers = clean.headers || {};
+        for (var h in headers) if (Object.prototype.hasOwnProperty.call(headers, h)) xhr.setRequestHeader(h, headers[h]);
+        xhr.onload = function(){
+          var response = {
+            ok: xhr.status >= 200 && xhr.status < 300,
+            status: xhr.status,
+            statusText: xhr.statusText,
+            text: function(){ return Promise.resolve(xhr.responseText || ''); },
+            json: function(){ try { return Promise.resolve(JSON.parse(xhr.responseText || '{}')); } catch(e) { return Promise.reject(e); } }
+          };
+          resolve(response);
+        };
+        xhr.onerror = function(){ reject(new Error('Network request failed')); };
+        xhr.ontimeout = function(){ reject(new Error('Network request timeout')); };
+        xhr.timeout = 25000;
+        xhr.send(clean.body || null);
+      }catch(e){ reject(e); }
+    });
+  }
+  if (!window.fetch) return xhrFetch();
+  try{
+    return window.fetch(url, clean).catch(function(err){
+      var msg = String((err && err.message) || err || '');
+      if (msg.indexOf('expected pattern') >= 0 || msg.indexOf('Invalid URL') >= 0 || msg.indexOf('Load failed') >= 0 || msg.indexOf('Network request failed') >= 0) {
+        return xhrFetch();
+      }
+      throw err;
+    });
+  }catch(e){
+    return xhrFetch();
+  }
+}
+
+function queryParam(name){
+  var s = String(window.location.search || '').replace(/^\?/, '');
+  var key = String(name) + '=';
+  var parts = s ? s.split('&') : [];
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i].indexOf(key) === 0) {
+      var raw = parts[i].slice(key.length).replace(/\+/g, ' ');
+      try { return decodeURIComponent(raw); } catch(e) { return raw; }
+    }
+  }
+  return '';
+}
+
+function tgUserId(){
+  try { return (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user && window.Telegram.WebApp.initDataUnsafe.user.id) || ''; }
+  catch(e) { return ''; }
+}
+
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand(); try{tg?.setHeaderColor('#1b1b1b');tg?.setBackgroundColor('#111111');}catch(e){} const params={get:queryParam}; const telegramId=tgUserId() || params.get('telegram_id') || '';
+function esc(v){return String(v??'').replace(/[&<>\"]/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]));}
+function fmt(v){if(!v)return 'без времени'; const months=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']; try{const d=new Date(String(v).includes('T')?v:String(v).replace(' ','T')); if(isNaN(d)) return v; return `${String(d.getDate()).padStart(2,'0')} ${months[d.getMonth()]} ${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}catch(e){return v}}
+function openCreate(){location.href=`/static/meeting_create.html?v=8_3_ios&telegram_id=${encodeURIComponent(telegramId)}`}
+function participants(m){const arr=m.participants_names||[]; return arr.length?`<p><b>Кто должен присутствовать:</b><br>${arr.map(esc).join(', ')}</p>`:''}
+function cancelBtn(m){return m.can_cancel?`<button class="cancel" onclick="cancelMeeting('${encodeURIComponent(m.bitrix_event_id||'')}')">Отменить</button>`:''}
+function card(m){const kind=m.kind_label || (m.title||'Созвон'); const time=m.starts_at_human || fmt(m.starts_at); return `<details class="meeting"><summary><span class="summary-main">${esc(kind)}</span><span class="summary-time">${esc(time)}</span></summary><div class="body"><p><span class="badge">Проект: ${esc(m.project_title||'Без проекта')}</span></p><p><b>Описание:</b><br>${esc(m.description||'-')}</p><p><b>Место:</b> ${esc(m.location||'-')}</p>${participants(m)}${cancelBtn(m)}</div></details>`}
+async function cancelMeeting(eventId){if(!eventId)return; const ok=confirm('Отменить встречу / созвон? Всем участникам придет уведомление.'); if(!ok)return; const r=await safeFetch(`/api/meetings/${eventId}/cancel`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telegram_id:Number(telegramId)})}); const d=await r.json().catch(()=>({})); if(!r.ok){alert(d.detail||'Не удалось отменить');return;} await load();}
+async function load(){try{const r=await safeFetch(`/api/meetings?telegram_id=${encodeURIComponent(telegramId)}`,{cache:'no-store'}); if(!r.ok) throw new Error('Не удалось загрузить встречи'); const meetings=(await r.json()).meetings||[]; meetings.sort((a,b)=>String(a.starts_at||'').localeCompare(String(b.starts_at||''))); info.innerText=meetings.length?`Актуально: ${meetings.length}`:'Актуальных встреч и созвонов нет'; list.innerHTML=meetings.map(card).join('');}catch(e){info.innerHTML='<span class="error">'+esc(e.message||e)+'</span>';}}
+load();
+</script></body></html>

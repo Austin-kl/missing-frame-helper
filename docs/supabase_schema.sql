@@ -1,0 +1,3 @@
+-- Tables are created automatically by SQLAlchemy on application startup.
+-- Use app/storage/sql_storage.py as the source of truth for schema.
+-- Main tables: users, bitrix_projects_cache, project_meta, bitrix_tasks_cache, project_passports, passport_versions, project_team, project_team_history, role_audit_log, weekly_reports, reminders_sent.

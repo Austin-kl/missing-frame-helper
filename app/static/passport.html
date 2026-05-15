@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#111;--card:#1b1b1b;--card2:#202020;--border:#333;--text:#f5f5f5;--muted:#aaa;--red:#e53935;--red2:#ff5b5b;}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:18px;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+h1,h2{margin:0 0 10px;color:var(--text)}h3{color:var(--red2)}
+.card,.section{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--red);border-radius:14px;padding:16px;margin:12px 0}
+label{display:block;font-weight:700;margin:8px 0 6px;color:var(--text)}
+input,textarea,select{width:100%;box-sizing:border-box;background:#222;border:1px solid #444;color:#fff;border-radius:10px;padding:12px;font-size:16px;margin:6px 0 12px;line-height:1.45}
+textarea{min-height:100px;resize:vertical}
+button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:13px 18px;font-weight:bold;font-size:16px;cursor:pointer}
+button.secondary,.delete{background:#555}.muted{color:var(--muted)}.error{color:#ff8a8a;font-weight:bold}.ok{color:#82e58a}.hidden{display:none}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--border);padding:10px;text-align:left}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}
+.users{max-height:260px;overflow:auto;border:1px solid #333;border-radius:12px;padding:8px;background:#161616}.userrow{display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #333}.userrow:last-child{border-bottom:0}.userrow input{width:auto;margin:0}
+.repeater{border:1px solid #333;background:#181818;border-radius:14px;padding:12px;margin:8px 0 4px}.rep-row{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:start;margin:8px 0}.rep-num{color:var(--red2);font-weight:700;padding-top:13px;text-align:center}.mini-btn{width:auto;margin:8px 0 0;padding:9px 12px;border-radius:10px;font-size:14px}.del-btn{width:auto;background:#777;margin:0;padding:10px 11px;border-radius:10px;font-size:13px}
+.deliverable-row{display:grid;grid-template-columns:36px 1.4fr 1fr .8fr 1fr auto;gap:8px;align-items:center;margin:8px 0}.loading{opacity:.55;pointer-events:none}
+@media(max-width:720px){.grid,.row{grid-template-columns:1fr}.deliverable-row{grid-template-columns:36px 1fr auto}.deliverable-row input{grid-column:2/3}.deliverable-row .del-btn{grid-column:3/4;grid-row:1/2}}
+details.section{padding:0;overflow:hidden} details.section>summary{cursor:pointer;list-style:none;padding:16px;font-weight:800;color:var(--red2);font-size:20px} details.section>summary::-webkit-details-marker{display:none} details.section .section-body{padding:0 16px 16px} details.section:not([open]){border-left-color:#555}.period-picker{position:relative;margin:6px 0 14px}.period-current{width:100%;text-align:left;background:#222;border:1px solid #444;color:#fff;border-radius:10px;padding:12px 14px;font-weight:600}.period-list{display:none;position:relative;z-index:10;max-height:280px;overflow:auto;background:#181818;border:1px solid #444;border-radius:12px;margin-top:8px;padding:6px}.period-list.open{display:block}.period-item{width:100%;display:block;background:transparent;color:#fff;border:0;border-radius:8px;text-align:left;padding:10px 12px;font-weight:500;margin:2px 0}.period-item.active{background:#e53935;color:#fff}.period-item:hover{background:#333}.native-period{display:none}.readonly input,.readonly textarea,.readonly select{background:#202020;color:#aaa}.hint{font-size:13px;color:#aaa;margin-top:3px}.row-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{width:auto}.loading{opacity:.55;pointer-events:none}@supports(padding:max(0px)){body{padding-top:calc(18px + env(safe-area-inset-top));padding-right:calc(18px + env(safe-area-inset-right));padding-bottom:calc(18px + env(safe-area-inset-bottom));padding-left:calc(18px + env(safe-area-inset-left))}}input,select,textarea{font-size:16px!important}
+/* iOS Telegram WebView form controls fix v8.3 */
+select,input,textarea,button{font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+select{display:block!important;width:100%!important;min-height:48px!important;background-color:#222!important;color:#fff!important;border:1px solid #555!important;border-radius:10px!important;padding:12px!important;font-size:16px!important;line-height:1.35!important;color-scheme:dark!important;opacity:1!important;visibility:visible!important}
+select option,select optgroup{background:#1b1b1b!important;color:#fff!important;font-size:16px!important}
+input[type="checkbox"]{display:inline-block!important;width:22px!important;min-width:22px!important;height:22px!important;min-height:22px!important;margin:0 8px 0 0!important;padding:0!important;flex:0 0 22px!important;vertical-align:middle!important;opacity:1!important;visibility:visible!important;accent-color:var(--red,#e53935)!important}
+input[type="datetime-local"],input[type="date"],input[type="time"]{min-height:48px!important;color:#fff!important;color-scheme:dark!important;background:#222!important;opacity:1!important;visibility:visible!important}
+.userrow,.check,label{cursor:pointer}
+@supports (-webkit-touch-callout: none){
+ body{min-height:100dvh}
+ select{display:block!important;-webkit-appearance:menulist!important;appearance:auto!important;background-image:none!important;background:#222!important;color:#fff!important;text-indent:0!important}
+ input[type="checkbox"]{-webkit-appearance:checkbox!important;appearance:checkbox!important;background:initial!important;border:initial!important;border-radius:initial!important;box-shadow:none!important}
+ input[type="checkbox"]:checked::after{content:none!important}
+ input[type="datetime-local"],input[type="date"],input[type="time"]{-webkit-appearance:auto!important;appearance:auto!important}
+ select:focus,input:focus,textarea:focus{outline:2px solid rgba(229,57,53,.45);outline-offset:2px}
+}
+
+</style>
+</head>
+<body>
+<h1>Паспорт проекта</h1>
+<div id="info" class="note"></div>
+<div id="error" class="error hidden"></div>
+<form id="form"></form>
+<button id="submit">Сохранить и создать Word файл</button>
+<script>
+function safeFetch(input, init){
+  init = init || {};
+  var clean = {};
+  for (var k in init) {
+    if (Object.prototype.hasOwnProperty.call(init, k) && k !== 'cache' && k !== 'signal') clean[k] = init[k];
+  }
+  var method = String(clean.method || 'GET').toUpperCase();
+  var url = String(input || '');
+  if (!url) url = '/';
+  if (url.indexOf('http://') !== 0 && url.indexOf('https://') !== 0 && url.charAt(0) !== '/') url = '/' + url;
+  if ((method === 'GET' || method === 'HEAD') && url.indexOf('_ts=') === -1) {
+    url += (url.indexOf('?') === -1 ? '?' : '&') + '_ts=' + Date.now();
+  }
+  function xhrFetch(){
+    return new Promise(function(resolve, reject){
+      try{
+        var xhr = new XMLHttpRequest();
+        xhr.open(method, url, true);
+        var headers = clean.headers || {};
+        for (var h in headers) if (Object.prototype.hasOwnProperty.call(headers, h)) xhr.setRequestHeader(h, headers[h]);
+        xhr.onload = function(){
+          var response = {
+            ok: xhr.status >= 200 && xhr.status < 300,
+            status: xhr.status,
+            statusText: xhr.statusText,
+            text: function(){ return Promise.resolve(xhr.responseText || ''); },
+            json: function(){ try { return Promise.resolve(JSON.parse(xhr.responseText || '{}')); } catch(e) { return Promise.reject(e); } }
+          };
+          resolve(response);
+        };
+        xhr.onerror = function(){ reject(new Error('Network request failed')); };
+        xhr.ontimeout = function(){ reject(new Error('Network request timeout')); };
+        xhr.timeout = 25000;
+        xhr.send(clean.body || null);
+      }catch(e){ reject(e); }
+    });
+  }
+  if (!window.fetch) return xhrFetch();
+  try{
+    return window.fetch(url, clean).catch(function(err){
+      var msg = String((err && err.message) || err || '');
+      if (msg.indexOf('expected pattern') >= 0 || msg.indexOf('Invalid URL') >= 0 || msg.indexOf('Load failed') >= 0 || msg.indexOf('Network request failed') >= 0) {
+        return xhrFetch();
+      }
+      throw err;
+    });
+  }catch(e){
+    return xhrFetch();
+  }
+}
+
+function queryParam(name){
+  var s = String(window.location.search || '').replace(/^\?/, '');
+  var key = String(name) + '=';
+  var parts = s ? s.split('&') : [];
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i].indexOf(key) === 0) {
+      var raw = parts[i].slice(key.length).replace(/\+/g, ' ');
+      try { return decodeURIComponent(raw); } catch(e) { return raw; }
+    }
+  }
+  return '';
+}
+
+function tgUserId(){
+  try { return (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user && window.Telegram.WebApp.initDataUnsafe.user.id) || ''; }
+  catch(e) { return ''; }
+}
+
+const params={get:queryParam};
+const projectId=params.get('project_id');
+const mode=params.get('mode')||'view';
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const telegramId=tgUserId() || params.get('telegram_id') || '';
+const readonly = mode === 'view';
+
+const LIST = 'list';
+const TABLE = 'deliverables';
+const STAGE = 'stage';
+const sections=[
+ {title:'01. Общая информация', fields:[
+  ['client_name','Клиент','input'],['project_format','Формат','input'],['project_status','Стадия проекта',STAGE],['date_start','Дата старта','input'],['project_description','Описание','textarea','full'],['deliverables_short','Deliverables',LIST,'full'],['client_phone','Телефон','input'],['client_telegram','Telegram','input'],['client_email','E-mail','input'],['deadline','Дедлайн','input'],['key_stages','Ключевые этапы','input']
+ ]},
+ {title:'02. Бриф / цели / контент', fields:[
+  ['client_task','Задача клиента','textarea','full'],['project_context','Контекст','textarea','full'],['project_goals_extended','Цели проекта',LIST,'full','Единственный блок целей в паспорте. В 01 разделе цели не дублируются.'],['audience_primary','Основная ЦА','input'],['audience_secondary','Вторичная ЦА','input'],['audience_insights','Инсайты','input'],['communication_tone','Тон коммуникации','input'],['key_messages','Ключевые сообщения',LIST,'full'],['content_formats','Контентные форматы',LIST,'full']
+ ]},
+ {title:'03. Команда / роли / KPI', note:'Команда заполняется через отдельную кнопку «Сформировать команду». Здесь фиксируются KPI и зоны контроля.', fields:[
+  ['kpi_deadline','KPI: срок','input'],['kpi_quality','KPI: качество','input'],['kpi_content','KPI: контент','input'],['kpi_satisfaction','KPI: удовлетворенность','input'],['control_zones','Зоны контроля',LIST,'full']
+ ]},
+ {title:'04. Бюджет / смета / оплаты', fields:[
+  ['budget_total','Общий бюджет','input'],['budget_production','Продакшн','input'],['budget_postproduction','Постпродакшн','input'],['budget_design','Дизайн','input'],['budget_reserve','Резерв','input'],['financial_model','Финансовая модель','textarea','full'],['payment_prepay','Предоплата','input'],['payment_middle','Промежуточный платеж','input'],['payment_final','Финальный платеж','input'],['cost_owner','Ответственный за расходы','input'],['cost_plan_fact','План / факт','input'],['revision_limit','Лимит правок','input'],['extra_costs','Внеплановые затраты','input'],['conditions','Условия',LIST,'full']
+ ]},
+ {title:'05. Продакшн-план / ресурсы', fields:[
+  ['production_stages','Этапы проекта',LIST,'full','Сначала один этап. Нажмите «Добавить пункт», чтобы создать следующий.'],['resources_cameras','Камеры','input'],['resources_light','Свет','input'],['resources_sound','Звук','input'],['resources_graphics','Графика','input'],['access_location','Локация','input'],['access_permissions','Разрешения','input'],['access_passes','Пропуска','input'],['access_contacts','Контакты','input'],['readiness_checklist','Чек-лист готовности',LIST,'full']
+ ]},
+ {title:'06. Коммуникация / согласования / статусы', fields:[
+  ['comm_telegram','Telegram','input'],['comm_email','Почта','input'],['comm_calls','Созвоны','input'],['comm_tracker','Трекер задач','input'],['communication_client','Ответственный: клиент','input','full','Ответственный за ведение коммуникации с клиентом: фиксирует договоренности, согласования, правки и ключевые решения.'],['communication_producer','Ответственный: продюсер','input'],['communication_pm','Ответственный: PM','input'],['communication_team','Ответственные: исполнители','input'],['report_daily_status','Ежедневный статус','input'],['report_weekly_sync','Еженедельный синк','input'],['report_key_updates','Ключевые апдейты','input'],['report_escalation','Эскалация','input'],['approval_stages','Этапы согласования',LIST,'full'],['status_list','Статусы',LIST,'full']
+ ]},
+ {title:'07. Риски / ограничения / решения', fields:[
+  ['main_risks','Основные риски',LIST,'full'],['risk_principle','Принцип работы','textarea','full'],['risk_deadline_probability','Сроки: вероятность','input'],['risk_deadline_action','Сроки: мера реагирования','input'],['risk_budget_probability','Бюджет: вероятность','input'],['risk_budget_action','Бюджет: мера реагирования','input'],['risk_team_probability','Команда: вероятность','input'],['risk_team_action','Команда: мера реагирования','input'],['risk_content_probability','Контент: вероятность','input'],['risk_content_action','Контент: мера реагирования','input'],['constraints','Ограничения и предпосылки',LIST,'full']
+ ]},
+ {title:'08. Deliverables / приемка / check-list', fields:[
+  ['deliverables','Deliverables таблица',TABLE,'full'],['acceptance_criteria','Критерии приемки',LIST,'full'],['handover_package','Пакет передачи',LIST,'full'],['final_checklist','Итоговый check-list',LIST,'full']
+ ]},
+ {title:'09. Контакты / следующие шаги / примечания', fields:[
+  ['contact_producer','Продюсер — tg / телефон / почта','textarea','full'],['contact_pm','Project manager — tg / телефон / почта','textarea','full'],['contact_team','Команда / исполнители — tg / телефон / почта','textarea','full'],['next_steps','Следующие шаги',LIST,'full','Сначала один шаг. Нажмите «Добавить пункт», чтобы создать следующий.'],['notes','Примечания','textarea','full']
+ ]}
+];
+
+function esc(s){return String(s??'').replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+function listFromFallback(f, prefix, count){const a=[]; for(let i=1;i<=count;i++){const v=f[`${prefix}_${i}`]; if(v) a.push(v);} return a;}
+function valuesToList(v){if(Array.isArray(v)) return v.map(x=>String(x||'').trim()).filter(Boolean); if(typeof v==='string') return v.split(/\n|;/).map(x=>x.trim()).filter(Boolean); return [];}
+function renumberRepeater(box){[...box.querySelectorAll('.rep-row')].forEach((r,i)=>r.querySelector('.rep-num').innerText=String(i+1).padStart(2,'0'));}
+function addListItem(id, value=''){
+ const box=document.querySelector(`[data-list="${id}"]`); if(!box) return;
+ const row=document.createElement('div'); row.className='rep-row';
+ row.innerHTML=`<div class="rep-num"></div><input data-item="${id}" value="${esc(value)}" placeholder="Пункт"><button type="button" class="del-btn" onclick="this.closest('.rep-row').remove(); renumberRepeater(document.querySelector('[data-list=${id}]'))">Удалить</button>`;
+ box.querySelector('.items').appendChild(row); renumberRepeater(box);
+}
+function addDeliverableRow(value={}){
+ const box=document.querySelector('[data-deliverables]'); if(!box) return;
+ const row=document.createElement('div'); row.className='deliverable-row';
+ row.innerHTML=`<div class="rep-num"></div><input class="mat" value="${esc(value.material||'')}" placeholder="Материал"><input class="fmt" value="${esc(value.format||'')}" placeholder="Формат"><input class="qty" value="${esc(value.quantity||'')}" placeholder="Кол-во"><input class="st" value="${esc(value.status||'')}" placeholder="Статус"><button type="button" class="del-btn" onclick="this.closest('.deliverable-row').remove(); renumberRepeater(document.querySelector('[data-deliverables]'))">Удалить</button>`;
+ box.querySelector('.items').appendChild(row); renumberRepeater(box);
+}
+function fieldHtml(id,label,type,cls,hint){
+ const full=cls==='full'?'full':'';
+ if(type===LIST) return `<div class="${full}"><label>${label}</label><div class="repeater" data-list="${id}"><div class="items"></div><button type="button" class="mini-btn" onclick="addListItem('${id}')">Добавить пункт</button></div>${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+ if(type===TABLE) return `<div class="${full}"><label>${label}</label><div class="repeater" data-deliverables><div class="items"></div><button type="button" class="mini-btn" onclick="addDeliverableRow()">Добавить строку</button></div><div class="hint">Строк будет столько, сколько вы добавите в форме.</div></div>`;
+ if(type===STAGE) return `<div class="${full}"><label for="${id}">${label}</label><select id="${id}"><option value="обсуждение">обсуждение</option><option value="согласование">согласование</option><option value="в работе">в работе</option><option value="завершен">завершен</option></select><div class="hint">После сохранения проект попадет в соответствующий раздел: обсуждение, согласование, текущие или завершенные.</div></div>`;
+ return `<div class="${full} ${type==='textarea'?'small':''}"><label for="${id}">${label}</label>${type==='textarea'?`<textarea id="${id}"></textarea>`:`<input id="${id}">`}${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+}
+function render(){
+ const f=document.getElementById('form');
+ f.innerHTML=sections.map((sec,i)=>`<details class="section" ${i===0?'open':''}><summary>${sec.title}</summary><div class="section-body">${sec.note?`<div class="note">${sec.note}</div>`:''}<div class="grid">${sec.fields.map(x=>fieldHtml(...x)).join('')}</div></div></details>`).join('');
+ if(readonly){document.body.classList.add('readonly'); document.getElementById('submit').classList.add('hidden'); [...document.querySelectorAll('input,textarea,select,button.mini-btn,button.del-btn')].forEach(x=>x.disabled=true);}
+}
+function toStageLabel(v){const x=String(v||'').toLowerCase(); return {discussion:'обсуждение',approval:'согласование',active:'в работе',completed:'завершен'}[x] || v || 'в работе';}
+function setVal(id,val){const el=document.getElementById(id); if(!el) return; if(id==='project_status') el.value=toStageLabel(val); else el.value = val ?? '';}
+function getVal(id){const el=document.getElementById(id); return el? el.value.trim():'';}
+function setList(id, vals){const box=document.querySelector(`[data-list="${id}"]`); if(!box) return; box.querySelector('.items').innerHTML=''; const arr=valuesToList(vals); (arr.length?arr:['']).forEach(v=>addListItem(id,v));}
+function getList(id){return [...document.querySelectorAll(`[data-item="${id}"]`)].map(x=>x.value.trim()).filter(Boolean);}
+function setDeliverables(vals){const box=document.querySelector('[data-deliverables]'); if(!box) return; box.querySelector('.items').innerHTML=''; const arr=Array.isArray(vals)?vals:[]; (arr.length?arr:[{}]).forEach(addDeliverableRow);}
+function getDeliverables(){return [...document.querySelectorAll('.deliverable-row')].map(r=>({material:r.querySelector('.mat').value.trim(),format:r.querySelector('.fmt').value.trim(),quantity:r.querySelector('.qty').value.trim(),status:r.querySelector('.st').value.trim()})).filter(x=>x.material||x.format||x.quantity||x.status);}
+async function load(){
+ render();
+ let r=await safeFetch(`/api/projects/${encodeURIComponent(projectId)}?telegram_id=${encodeURIComponent(telegramId)}`); let d=await r.json().catch(()=>({}));
+ if(!r.ok){document.getElementById('error').classList.remove('hidden'); document.getElementById('error').innerText=d.detail||'Нет доступа'; return;}
+ document.getElementById('info').innerText=`${d.project.title} | режим: ${mode==='view'?'просмотр':mode==='create'?'создание':'обновление'} | команда: ${(d.team||[]).length} чел.`;
+ const f=d.passport?.fields||{};
+ const defaults={project_name:d.project.title, project_status:toStageLabel(d.project.stage||d.project.status), contact_producer:f.contact_producer||'', contact_pm:f.contact_pm||''};
+ for(const sec of sections){ for(const [id,label,type] of sec.fields){ if(type!==LIST && type!==TABLE) setVal(id, f[id] ?? defaults[id] ?? ''); }}
+ setList('deliverables_short', f.deliverables_short); setList('project_goals_extended', f.project_goals_extended?.length ? f.project_goals_extended : f.project_goals); setList('key_messages', f.key_messages); setList('content_formats', f.content_formats); setList('control_zones', f.control_zones); setList('conditions', f.conditions); setList('readiness_checklist', f.readiness_checklist); setList('status_list', f.status_list); setList('main_risks', f.main_risks); setList('constraints', f.constraints); setList('acceptance_criteria', f.acceptance_criteria); setList('handover_package', f.handover_package); setList('final_checklist', f.final_checklist);
+ setList('production_stages', f.production_stages?.length ? f.production_stages : listFromFallback(f,'production_stage',5));
+ setList('approval_stages', f.approval_stages?.length ? f.approval_stages : listFromFallback(f,'approval_stage',5));
+ setList('next_steps', f.next_steps?.length ? f.next_steps : listFromFallback(f,'next_step',4));
+ setDeliverables(f.deliverables);
+ if(readonly){[...document.querySelectorAll('input,textarea,select,button.mini-btn,button.del-btn')].forEach(x=>x.disabled=true);}
+}
+document.getElementById('submit').onclick=async(e)=>{
+ e.preventDefault(); document.body.classList.add('loading');
+ try{
+   const data={};
+   for(const sec of sections){ for(const [id,label,type] of sec.fields){ if(type!==LIST && type!==TABLE) data[id]=getVal(id); }}
+   for(const id of ['deliverables_short','project_goals_extended','key_messages','content_formats','control_zones','conditions','readiness_checklist','status_list','main_risks','constraints','acceptance_criteria','handover_package','final_checklist','production_stages','approval_stages','next_steps']) data[id]=getList(id);
+   data.deliverables=getDeliverables();
+   // Backward-compatible keys for older document code / stored versions.
+   data.production_stages.forEach((v,i)=>data[`production_stage_${i+1}`]=v);
+   data.approval_stages.forEach((v,i)=>data[`approval_stage_${i+1}`]=v);
+   data.next_steps.forEach((v,i)=>data[`next_step_${i+1}`]=v);
+   let r=await safeFetch(`/api/projects/${encodeURIComponent(projectId)}/passport`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telegram_id:Number(telegramId),fields:data,change_comment:mode})});
+   let res=await r.json().catch(()=>({}));
+   if(r.ok){alert('Паспорт сохранен. Word файл создан.'); tg?.close();}
+   else{document.getElementById('error').classList.remove('hidden'); document.getElementById('error').innerText=res.detail||'Ошибка сохранения'; alert(res.detail||'Ошибка сохранения');}
+ } finally { document.body.classList.remove('loading'); }
+};
+load();
+</script>
+</body></html>
